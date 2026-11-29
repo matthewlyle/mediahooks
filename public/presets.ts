@@ -25,7 +25,7 @@ export const PRESETS: Preset[] = [
         {
           title: "{{display_title}}",
           url: "{{plex_url}}",
-          description: "{{Metadata.summary}}",
+          description: "{{summary}}",
           color: 0xe5a00d,
           fields: [
             { name: "Cast", value: "{{cast}}", inline: false },
@@ -51,7 +51,7 @@ export const PRESETS: Preset[] = [
     body: json({
       text: "{{user}} {{action}} {{display_title}}",
       blocks: [
-        { type: "section", text: { type: "mrkdwn", text: "*<{{plex_url}}|{{display_title}}>*\n{{Metadata.summary}}" } },
+        { type: "section", text: { type: "mrkdwn", text: "*<{{plex_url}}|{{display_title}}>*\n{{summary}}" } },
         { type: "context", elements: [{ type: "mrkdwn", text: "*{{user}}* {{action}} on {{player}} · {{library}} · {{genres}}" }] },
       ],
     }),

@@ -143,6 +143,16 @@ test("new variables are empty when Plex omits the field", () => {
   }
 });
 
+test("summary keeps the first paragraph, cut at a sentence end near 300 characters; Metadata.summary stays whole", () => {
+  const sentence = "Chicago's Ratboys color their reflective indie rock with country twang. ";
+  const bio = `${sentence.repeat(6)}\nThey formed in 2010.`;
+  const p: PlexPayload = { event: "library.new", Metadata: { type: "artist", summary: bio } };
+  expect(templateVars(p).summary).toBe(sentence.repeat(4).trimEnd());
+  expect(renderTemplate("{{Metadata.summary}}", p, { json: false })).toBe(bio);
+  const run: PlexPayload = { event: "library.new", Metadata: { summary: "word ".repeat(100) } };
+  expect(templateVars(run).summary).toBe(`${"word ".repeat(60).trimEnd()}…`);
+});
+
 test("payload paths map over lists and join with commas; objects stay JSON", () => {
   expect(r("Metadata.Genre.tag")).toBe("Drama, Romance");
   expect(r("Metadata.summary")).toBe("A ship.");
