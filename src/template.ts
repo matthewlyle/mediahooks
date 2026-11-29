@@ -77,6 +77,17 @@ export function episodeList(episodes: Metadata[]): string {
     .join("\n");
 }
 
+const SUMMARY_MAX = 300;
+
+function shortSummary(v: unknown): string {
+  const first = str(v).trim().split(/\n/)[0]?.trim() ?? "";
+  if (first.length <= SUMMARY_MAX) return first;
+  const cut = first.slice(0, SUMMARY_MAX);
+  const sentenceEnd = Math.max(...[...cut.matchAll(/[.!?]["”’)]?(?=\s)/g)].map((s) => s.index + s[0].length), 0);
+  if (sentenceEnd >= SUMMARY_MAX / 3) return cut.slice(0, sentenceEnd);
+  return `${cut.slice(0, cut.lastIndexOf(" ")).trimEnd()}…`;
+}
+
 export type TemplateContext = { thumbUrl?: string; now?: Date; group?: Metadata[] };
 
 const names = (v: unknown, key: string, limit: number): string =>
@@ -180,7 +191,7 @@ export function templateVars(p: PlexPayload, ctx: TemplateContext = {}): Record<
     plex_url: plexUrl(p),
     thumb_url: ctx.thumbUrl,
     timestamp: (ctx.now ?? new Date()).toISOString(),
-    summary: m?.summary,
+    summary: group ? m?.summary : shortSummary(m?.summary),
     tagline: m?.tagline,
     genres: names(m?.Genre, "tag", Infinity),
     countries: names(m?.Country, "tag", Infinity),
